@@ -3,6 +3,7 @@ import 'sections/home_section.dart';
 import 'sections/about_section.dart';
 import 'sections/project_section.dart';
 import 'sections/contact_section.dart';
+import 'theme/theme_manager.dart';
 
 void main() {
   runApp(const MyPortfolio());
@@ -13,14 +14,18 @@ class MyPortfolio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Pranav Amberkar Portfolio',
-      theme: ThemeData(
-        primarySwatch: Colors.deepPurple,
-        fontFamily: 'Arial',
-      ),
-      debugShowCheckedModeBanner: false,
-      home: const PortfolioHome(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeNotifier,
+      builder: (_, ThemeMode currentMode, __) {
+        return MaterialApp(
+          title: 'Pranav Amberkar Portfolio',
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: currentMode,
+          debugShowCheckedModeBanner: false,
+          home: const PortfolioHome(),
+        );
+      },
     );
   }
 }
@@ -79,7 +84,14 @@ class _PortfolioHomeState extends State<PortfolioHome> {
 
     // Calculate AppBar background opacity based on scroll
     double opacity = (_scrollOffset / 150).clamp(0, 1);
-    Color appBarColor = Colors.deepPurpleAccent.withOpacity(opacity);
+    
+    // Adjust colors for dark mode vs light mode
+    bool isDark = Theme.of(context).brightness == Brightness.dark;
+    Color appBarColor = isDark 
+        ? Colors.black87.withValues(alpha: opacity)
+        : Colors.white.withValues(alpha: opacity);
+
+    Color textColor = isDark ? Colors.white : Colors.black87;
 
     return Scaffold(
       appBar: AppBar(
@@ -88,32 +100,46 @@ class _PortfolioHomeState extends State<PortfolioHome> {
         title: Text(
           "Pranav Amberkar",
           style: TextStyle(
-            color: opacity > 0.5 ? Colors.black : Colors.black87,
+            color: opacity > 0.5 ? textColor : textColor.withValues(alpha: 0.8),
             fontWeight: FontWeight.bold,
           ),
         ),
-        actions: isSmallScreen
-            ? null
-            : List.generate(navItems.length, (index) {
-          return MouseRegion(
-            onEnter: (_) => setState(() => _isHovering[index] = true),
-            onExit: (_) => setState(() => _isHovering[index] = false),
-            child: TextButton(
-              onPressed: () => scrollToSection(navKeys[index]),
-              child: Text(
-                navItems[index],
-                style: TextStyle(
-                  color: _isHovering[index]
-                      ? Colors.white
-                      : (opacity > 0.5 ? Colors.black : Colors.black87),
-                  fontWeight: _isHovering[index]
-                      ? FontWeight.bold
-                      : FontWeight.normal,
+        actions: [
+          if (!isSmallScreen)
+            ...List.generate(navItems.length, (index) {
+              return MouseRegion(
+                onEnter: (_) => setState(() => _isHovering[index] = true),
+                onExit: (_) => setState(() => _isHovering[index] = false),
+                child: TextButton(
+                  onPressed: () => scrollToSection(navKeys[index]),
+                  child: Text(
+                    navItems[index],
+                    style: TextStyle(
+                      color: _isHovering[index]
+                          ? Theme.of(context).primaryColor
+                          : (opacity > 0.5 ? textColor : textColor.withValues(alpha: 0.8)),
+                      fontWeight: _isHovering[index]
+                          ? FontWeight.bold
+                          : FontWeight.normal,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          );
-        }),
+              );
+            }),
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: themeNotifier,
+            builder: (context, mode, child) {
+              return IconButton(
+                icon: Icon(mode == ThemeMode.light ? Icons.dark_mode : Icons.light_mode),
+                color: opacity > 0.5 ? textColor : textColor.withValues(alpha: 0.8),
+                onPressed: () {
+                  themeNotifier.value = mode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+                },
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       drawer: isSmallScreen
           ? Drawer(
@@ -147,7 +173,6 @@ class _PortfolioHomeState extends State<PortfolioHome> {
             Section(
               key: homeKey,
               title: "Home",
-              backgroundColor: Colors.white,
               maxWidth: 1200,
               content: HomeSection(
                 onViewResume: () {
@@ -162,7 +187,6 @@ class _PortfolioHomeState extends State<PortfolioHome> {
             Section(
               key: aboutKey,
               title: "About",
-              backgroundColor: Colors.white,
               maxWidth: 1200,
               content: const AboutSection(),
             ),
@@ -170,7 +194,6 @@ class _PortfolioHomeState extends State<PortfolioHome> {
             Section(
               key: projectsKey,
               title: "Projects",
-              backgroundColor: Colors.white,
               maxWidth: 1200,
               content: const ProjectSection(),
             ),
@@ -178,7 +201,6 @@ class _PortfolioHomeState extends State<PortfolioHome> {
             Section(
               key: contactKey,
               title: "Contact",
-              backgroundColor: Colors.white,
               maxWidth: 1200,
               content: const ContactSection(),
             ),
@@ -193,14 +215,14 @@ class _PortfolioHomeState extends State<PortfolioHome> {
 class Section extends StatelessWidget {
   final String title;
   final Widget content;
-  final Color backgroundColor;
+  final Color? backgroundColor;
   final double maxWidth;
 
   const Section({
     super.key,
     required this.title,
     required this.content,
-    this.backgroundColor = Colors.white,
+    this.backgroundColor,
     this.maxWidth = 1200.0,
   });
 
@@ -211,7 +233,7 @@ class Section extends StatelessWidget {
     final bool isSmallScreen = screenWidth < 600;
 
     return Container(
-      color: backgroundColor,
+      color: backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
       padding: EdgeInsets.symmetric(horizontal: isSmallScreen ? 12 : 24),
       constraints: BoxConstraints(minHeight: (screenHeight * 0.9).toDouble()),
       width: double.infinity,

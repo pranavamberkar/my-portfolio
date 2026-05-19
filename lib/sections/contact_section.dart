@@ -53,8 +53,8 @@ class _ContactSectionState extends State<ContactSection>
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 colors: [
-                  color.withOpacity(0.95),
-                  color.withOpacity(0.5)
+                  color.withValues(alpha: 0.95),
+                  color.withValues(alpha: 0.5)
                 ],
                 center: const Alignment(-0.2, -0.8),
               ),
@@ -70,6 +70,8 @@ class _ContactSectionState extends State<ContactSection>
   Widget build(BuildContext context) {
     final screenW = MediaQuery.of(context).size.width;
     final isSmall = screenW < 900;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : Colors.black87;
 
     final fade = CurvedAnimation(
       parent: _ctrl,
@@ -86,7 +88,9 @@ class _ContactSectionState extends State<ContactSection>
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Colors.white, gradientMid.withOpacity(0.03)],
+          colors: isDark 
+              ? [Colors.transparent, gradientMid.withValues(alpha: 0.05)]
+              : [Colors.white, gradientMid.withValues(alpha: 0.03)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -146,7 +150,7 @@ class _ContactSectionState extends State<ContactSection>
                       style: TextStyle(
                         fontSize: isSmall ? 24 : 32,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: textColor,
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -156,9 +160,9 @@ class _ContactSectionState extends State<ContactSection>
                       spacing: 40,
                       runSpacing: 12,
                       children: [
-                        _contactInfo(Icons.email, "pranavamberkar@example.com"),
-                        _contactInfo(Icons.phone, "+91 9876543210"),
-                        _contactInfo(Icons.location_on, "Mumbai, India"),
+                        _contactInfo(Icons.email, "pranavamberkar@example.com", textColor),
+                        _contactInfo(Icons.phone, "+91 9876543210", textColor),
+                        _contactInfo(Icons.location_on, "Mumbai, India", textColor),
                       ],
                     ),
                     const SizedBox(height: 30),
@@ -169,14 +173,16 @@ class _ContactSectionState extends State<ContactSection>
                       child: Column(
                         children: [
                           TextFormField(
-                            decoration: _inputDecoration("Your Name"),
+                            style: TextStyle(color: textColor),
+                            decoration: _inputDecoration("Your Name", isDark),
                             onSaved: (val) => _name = val ?? "",
                             validator: (val) =>
                             val == null || val.isEmpty ? "Enter name" : null,
                           ),
                           const SizedBox(height: 12),
                           TextFormField(
-                            decoration: _inputDecoration("Your Email"),
+                            style: TextStyle(color: textColor),
+                            decoration: _inputDecoration("Your Email", isDark),
                             onSaved: (val) => _email = val ?? "",
                             validator: (val) =>
                             val == null || !val.contains("@")
@@ -185,8 +191,9 @@ class _ContactSectionState extends State<ContactSection>
                           ),
                           const SizedBox(height: 12),
                           TextFormField(
+                            style: TextStyle(color: textColor),
                             maxLines: 4,
-                            decoration: _inputDecoration("Your Message"),
+                            decoration: _inputDecoration("Your Message", isDark),
                             onSaved: (val) => _message = val ?? "",
                             validator: (val) =>
                             val == null || val.isEmpty
@@ -227,7 +234,7 @@ class _ContactSectionState extends State<ContactSection>
     );
   }
 
-  Widget _contactInfo(IconData icon, String text) {
+  Widget _contactInfo(IconData icon, String text, Color textColor) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -235,31 +242,32 @@ class _ContactSectionState extends State<ContactSection>
         const SizedBox(width: 8),
         Text(
           text,
-          style: const TextStyle(fontSize: 16),
+          style: TextStyle(fontSize: 16, color: textColor),
         ),
       ],
     );
   }
 
-  InputDecoration _inputDecoration(String hint) {
+  InputDecoration _inputDecoration(String hint, bool isDark) {
     return InputDecoration(
       hintText: hint,
+      hintStyle: TextStyle(color: isDark ? Colors.grey[500] : Colors.grey[600]),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: isDark ? const Color(0xFF222222) : Colors.white,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(
-            color: Colors.grey.withOpacity(0.2), width: 1.0.toDouble()),
+            color: Colors.grey.withValues(alpha: 0.2), width: 1.0.toDouble()),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(
-            color: Colors.grey.withOpacity(0.2), width: 1.0.toDouble()),
+            color: Colors.grey.withValues(alpha: 0.2), width: 1.0.toDouble()),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(
-            color: Colors.teal.withOpacity(0.6), width: 1.0.toDouble()),
+            color: Colors.teal.withValues(alpha: 0.6), width: 1.0.toDouble()),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     );

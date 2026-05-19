@@ -48,8 +48,8 @@ class _AboutSectionState extends State<AboutSection>
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 colors: [
-                  color. withOpacity(0.95),
-                  color. withOpacity(0.5)
+                  color.withValues(alpha: 0.95),
+                  color.withValues(alpha: 0.5)
                 ],
                 center: const Alignment(-0.2, -0.8),
               ),
@@ -65,6 +65,9 @@ class _AboutSectionState extends State<AboutSection>
   Widget build(BuildContext context) {
     final screenW = MediaQuery.of(context).size.width;
     final isSmall = screenW < 800;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final textMuted = isDark ? Colors.grey[400] : Colors.grey[800];
 
     final fade = CurvedAnimation(
       parent: _ctrl,
@@ -93,7 +96,9 @@ class _AboutSectionState extends State<AboutSection>
       return Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Colors.white, gradientMid. withOpacity(0.03)],
+            colors: isDark 
+                ? [Colors.transparent, gradientMid.withValues(alpha: 0.05)]
+                : [Colors.white, gradientMid.withValues(alpha: 0.03)],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -149,7 +154,7 @@ class _AboutSectionState extends State<AboutSection>
                       ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildTextContent(skills, isSmall),
+                      _buildTextContent(skills, isSmall, textColor, textMuted, isDark),
                     ],
                   )
                       : Row(
@@ -157,7 +162,7 @@ class _AboutSectionState extends State<AboutSection>
                     children: [
                       Expanded(
                         flex: 6,
-                        child: _buildTextContent(skills, isSmall),
+                        child: _buildTextContent(skills, isSmall, textColor, textMuted, isDark),
                       ),
                       const SizedBox(width: 30),
                       Expanded(
@@ -182,7 +187,7 @@ class _AboutSectionState extends State<AboutSection>
     });
   }
 
-  Widget _buildTextContent(List<String> skills, bool isSmall) {
+  Widget _buildTextContent(List<String> skills, bool isSmall, Color textColor, Color? textMuted, bool isDark) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -191,7 +196,7 @@ class _AboutSectionState extends State<AboutSection>
           style: TextStyle(
             fontSize: isSmall ? 24 : 32,
             fontWeight: FontWeight.bold,
-            color: Colors.black87,
+            color: textColor,
           ),
         ),
         const SizedBox(height: 16),
@@ -204,7 +209,7 @@ class _AboutSectionState extends State<AboutSection>
           style: TextStyle(
             fontSize: isSmall ? 14 : 16,
             height: 1.5,
-            color: Colors.grey[800],
+            color: textMuted,
           ),
         ),
         const SizedBox(height: 20),
@@ -213,6 +218,7 @@ class _AboutSectionState extends State<AboutSection>
           style: TextStyle(
             fontSize: isSmall ? 18 : 20,
             fontWeight: FontWeight.w600,
+            color: textColor,
           ),
         ),
         const SizedBox(height: 10),
@@ -223,9 +229,12 @@ class _AboutSectionState extends State<AboutSection>
               .map(
                 (skill) => Chip(
               label: Text(skill),
-              backgroundColor: Colors.deepPurple. withOpacity(0.08),
-              labelStyle: const TextStyle(
+              backgroundColor: isDark 
+                  ? Colors.deepPurpleAccent.withValues(alpha: 0.15)
+                  : Colors.deepPurple.withValues(alpha: 0.08),
+              labelStyle: TextStyle(
                 fontWeight: FontWeight.w500,
+                color: textColor,
               ),
               padding:
               const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

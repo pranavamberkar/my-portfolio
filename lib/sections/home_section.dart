@@ -58,8 +58,8 @@ class _HomeSectionState extends State<HomeSection>
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 colors: [
-                  color.withOpacity(0.95),
-                  color.withOpacity(0.5),
+                  color.withValues(alpha: 0.95),
+                  color.withValues(alpha: 0.5),
                 ],
                 center: const Alignment(-0.2, -0.8),
               ),
@@ -102,6 +102,9 @@ class _HomeSectionState extends State<HomeSection>
   Widget build(BuildContext context) {
     final screenW = MediaQuery.of(context).size.width;
     final isSmall = screenW < 800;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final textMuted = isDark ? Colors.grey[400] : Colors.grey[800];
 
     // entrance animation tweens
     final fade = CurvedAnimation(
@@ -125,10 +128,11 @@ class _HomeSectionState extends State<HomeSection>
           .toDouble();
 
       return Container(
-        // gentle background gradient like the reference
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [gradientEnd, gradientMid.withOpacity(0.05)],
+            colors: isDark 
+                ? [gradientEnd.withValues(alpha: 0.05), gradientMid.withValues(alpha: 0.05)]
+                : [gradientEnd, gradientMid.withValues(alpha: 0.05)],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -213,7 +217,7 @@ class _HomeSectionState extends State<HomeSection>
                                               vertical: 6.0, horizontal: 12.0),
                                           decoration: BoxDecoration(
                                             color:
-                                            gradientStart.withOpacity(0.12),
+                                            gradientStart.withValues(alpha: 0.12),
                                             borderRadius:
                                             BorderRadius.circular(20.0),
                                           ),
@@ -231,7 +235,7 @@ class _HomeSectionState extends State<HomeSection>
                                           "Hi, I'm",
                                           style: TextStyle(
                                             fontSize: isSmall ? 18.0 : 20.0,
-                                            color: Colors.grey[800],
+                                            color: textMuted,
                                           ),
                                         ),
                                         const SizedBox(height: 6),
@@ -253,7 +257,7 @@ class _HomeSectionState extends State<HomeSection>
                                               textStyle: TextStyle(
                                                 fontSize: isSmall ? 16.0 : 20.0,
                                                 fontWeight: FontWeight.w600,
-                                                color: Colors.black87,
+                                                color: textColor,
                                               ),
                                               speed: const Duration(milliseconds: 70),
                                             ),
@@ -262,7 +266,7 @@ class _HomeSectionState extends State<HomeSection>
                                               textStyle: TextStyle(
                                                 fontSize: isSmall ? 16.0 : 20.0,
                                                 fontWeight: FontWeight.w600,
-                                                color: Colors.black87,
+                                                color: textColor,
                                               ),
                                               speed: const Duration(milliseconds: 70),
                                             ),
@@ -271,7 +275,7 @@ class _HomeSectionState extends State<HomeSection>
                                               textStyle: TextStyle(
                                                 fontSize: isSmall ? 16.0 : 20.0,
                                                 fontWeight: FontWeight.w600,
-                                                color: Colors.black87,
+                                                color: textColor,
                                               ),
                                               speed: const Duration(milliseconds: 70),
                                             ),
@@ -284,7 +288,7 @@ class _HomeSectionState extends State<HomeSection>
                                           style: TextStyle(
                                             fontSize: isSmall ? 14.0 : 16.0,
                                             height: 1.5,
-                                            color: Colors.grey[800],
+                                            color: textMuted,
                                           ),
                                         ),
                                         const SizedBox(height: 20),
@@ -316,7 +320,7 @@ class _HomeSectionState extends State<HomeSection>
                                               style: OutlinedButton.styleFrom(
                                                 side: BorderSide(
                                                     color:
-                                                    gradientStart.withOpacity(0.9)),
+                                                    gradientStart.withValues(alpha: 0.9)),
                                                 padding: const EdgeInsets.symmetric(
                                                     vertical: 14.0, horizontal: 18.0),
                                                 shape: RoundedRectangleBorder(
@@ -332,11 +336,11 @@ class _HomeSectionState extends State<HomeSection>
                                         Container(
                                           padding: const EdgeInsets.all(12.0),
                                           decoration: BoxDecoration(
-                                            color: gradientMid.withOpacity(0.95),
+                                            color: gradientMid.withValues(alpha: 0.95),
                                             borderRadius: BorderRadius.circular(14.0),
                                             boxShadow: [
                                               BoxShadow(
-                                                color: Colors.black.withOpacity(0.08),
+                                                color: Colors.black.withValues(alpha: 0.08),
                                                 blurRadius: 12.0,
                                                 offset: const Offset(0, 6),
                                               ),
@@ -382,8 +386,8 @@ class _HomeSectionState extends State<HomeSection>
                                               decoration: BoxDecoration(
                                                 gradient: LinearGradient(
                                                   colors: [
-                                                    gradientStart.withOpacity(0.95),
-                                                    gradientMid.withOpacity(0.9),
+                                                    gradientStart.withValues(alpha: 0.95),
+                                                    gradientMid.withValues(alpha: 0.9),
                                                   ],
                                                   begin: Alignment.topLeft,
                                                   end: Alignment.bottomRight,
@@ -391,7 +395,7 @@ class _HomeSectionState extends State<HomeSection>
                                                 borderRadius: BorderRadius.circular(28.0),
                                                 boxShadow: [
                                                   BoxShadow(
-                                                    color: Colors.black.withOpacity(0.14),
+                                                    color: Colors.black.withValues(alpha: 0.14),
                                                     offset: const Offset(0, 8),
                                                     blurRadius: 24.0,
                                                   ),
@@ -421,12 +425,12 @@ class _HomeSectionState extends State<HomeSection>
                                                 decoration: BoxDecoration(
                                                   shape: BoxShape.circle,
                                                   border: Border.all(
-                                                    color: Colors.white.withOpacity(0.9),
+                                                    color: Colors.white.withValues(alpha: 0.9),
                                                     width: 6.0,
                                                   ),
                                                   boxShadow: [
                                                     BoxShadow(
-                                                      color: Colors.black.withOpacity(0.18),
+                                                      color: Colors.black.withValues(alpha: 0.18),
                                                       blurRadius: 18.0,
                                                       offset: const Offset(0, 8),
                                                     ),
@@ -450,7 +454,7 @@ class _HomeSectionState extends State<HomeSection>
                                                   Text(
                                                     "UI / Flutter Designer",
                                                     style: TextStyle(
-                                                      color: Colors.white.withOpacity(0.85),
+                                                      color: Colors.white.withValues(alpha: 0.85),
                                                       fontSize: 12.0,
                                                       fontWeight: FontWeight.w600,
                                                     ),
@@ -483,7 +487,7 @@ class _HomeSectionState extends State<HomeSection>
                                                         onPressed: () {},
                                                         style: OutlinedButton.styleFrom(
                                                           side: BorderSide(
-                                                              color: Colors.white.withOpacity(0.6)),
+                                                              color: Colors.white.withValues(alpha: 0.6)),
                                                           foregroundColor: Colors.white,
                                                           padding: const EdgeInsets.symmetric(
                                                               vertical: 10.0, horizontal: 12.0),
@@ -519,11 +523,11 @@ class _HomeSectionState extends State<HomeSection>
                               width: 280.0,
                               padding: const EdgeInsets.all(18.0),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: isDark ? Theme.of(context).colorScheme.surface : Colors.white,
                                 borderRadius: BorderRadius.circular(18.0),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.06),
+                                    color: Colors.black.withValues(alpha: 0.06),
                                     blurRadius: 18.0,
                                     offset: const Offset(0, 8),
                                   )
@@ -545,9 +549,9 @@ class _HomeSectionState extends State<HomeSection>
                                     ),
                                   ),
                                   const SizedBox(height: 6.0),
-                                  const Text(
+                                  Text(
                                     "Flutter Developer · BSc IT",
-                                    style: TextStyle(fontSize: 13.0, color: Colors.black54),
+                                    style: TextStyle(fontSize: 13.0, color: isDark ? Colors.white70 : Colors.black54),
                                   ),
                                   const SizedBox(height: 12.0),
                                   Row(

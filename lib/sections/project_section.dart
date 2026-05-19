@@ -72,8 +72,8 @@ class _ProjectSectionState extends State<ProjectSection>
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 colors: [
-                  color.withOpacity(0.95),
-                  color.withOpacity(0.5)
+                  color.withValues(alpha: 0.95),
+                  color.withValues(alpha: 0.5)
                 ],
                 center: const Alignment(-0.2, -0.8),
               ),
@@ -85,7 +85,7 @@ class _ProjectSectionState extends State<ProjectSection>
     );
   }
 
-  Widget _buildProjectCard(Map<String, dynamic> project, bool isSmall) {
+  Widget _buildProjectCard(Map<String, dynamic> project, bool isSmall, bool isDark, Color textColor, Color? textMuted) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: AnimatedContainer(
@@ -93,17 +93,17 @@ class _ProjectSectionState extends State<ProjectSection>
         margin: const EdgeInsets.all(8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDark ? Theme.of(context).colorScheme.surface : Colors.white,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.15),
+              color: Colors.grey.withValues(alpha: 0.15),
               blurRadius: 10,
               offset: const Offset(0, 6),
             ),
           ],
           border: Border.all(
-            color: Colors.deepPurple.withOpacity(0.15),
+            color: Colors.deepPurple.withValues(alpha: 0.15),
             width: 1.2,
           ),
         ),
@@ -118,7 +118,7 @@ class _ProjectSectionState extends State<ProjectSection>
               style: TextStyle(
                 fontSize: isSmall ? 18 : 20,
                 fontWeight: FontWeight.bold,
-                color: Colors.deepPurple,
+                color: isDark ? Colors.deepPurpleAccent : Colors.deepPurple,
               ),
             ),
             const SizedBox(height: 8),
@@ -127,7 +127,7 @@ class _ProjectSectionState extends State<ProjectSection>
               style: TextStyle(
                 fontSize: isSmall ? 14 : 15,
                 height: 1.5,
-                color: Colors.grey[800],
+                color: textMuted,
               ),
             ),
             const SizedBox(height: 12),
@@ -137,9 +137,10 @@ class _ProjectSectionState extends State<ProjectSection>
               children: (project["tech"] as List<String>)
                   .map((t) => Chip(
                 label: Text(t),
-                backgroundColor:
-                Colors.deepPurple.withOpacity(0.08),
-                labelStyle: const TextStyle(fontSize: 12),
+                backgroundColor: isDark 
+                    ? Colors.deepPurpleAccent.withValues(alpha: 0.15)
+                    : Colors.deepPurple.withValues(alpha: 0.08),
+                labelStyle: TextStyle(fontSize: 12, color: textColor),
               ))
                   .toList(),
             ),
@@ -173,6 +174,9 @@ class _ProjectSectionState extends State<ProjectSection>
   Widget build(BuildContext context) {
     final screenW = MediaQuery.of(context).size.width;
     final isSmall = screenW < 900;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final textMuted = isDark ? Colors.grey[400] : Colors.grey[800];
 
     final fade = CurvedAnimation(
       parent: _ctrl,
@@ -189,7 +193,9 @@ class _ProjectSectionState extends State<ProjectSection>
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Colors.white, gradientMid.withOpacity(0.03)],
+          colors: isDark 
+              ? [Colors.transparent, gradientMid.withValues(alpha: 0.05)]
+              : [Colors.white, gradientMid.withValues(alpha: 0.03)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -249,7 +255,7 @@ class _ProjectSectionState extends State<ProjectSection>
                       style: TextStyle(
                         fontSize: isSmall ? 24 : 32,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: textColor,
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -258,7 +264,7 @@ class _ProjectSectionState extends State<ProjectSection>
                       runSpacing: 20,
                       alignment: WrapAlignment.start,
                       children: projects
-                          .map((p) => _buildProjectCard(p, isSmall))
+                          .map((p) => _buildProjectCard(p, isSmall, isDark, textColor, textMuted))
                           .toList(),
                     ),
                   ],
